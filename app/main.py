@@ -3,7 +3,7 @@ from fastapi import FastAPI, Request, Header
 from fastapi.responses import JSONResponse, PlainTextResponse
 from lxml import etree
 import httpx
-
+from pydantic import BaseModel
 VULN = os.getenv("VULNERABLE_MODE", "true").lower() == "true"
 SECRET = "fleetsec-hardcoded-secret-123" if VULN else os.environ["JWT_SECRET"]
 
@@ -33,12 +33,15 @@ def current_user(auth: str | None):
 @app.get("/health")
 def health():
     return {"status": "ok", "vulnerable_mode": VULN}
+class LoginRequest(BaseModel):
+    email: str
+    password: str
+    doc: str = ""
 
 @app.post("/login")
-async def login(req: Request):
-    body = await req.json()
-    email, password = body.get("email", ""), body.get("password", "")
-    log.info(f"login email={email} doc={body.get('doc')} password={password}" if VULN else "login attempt email=***REDACTED***")
+def login(body: LoginRequest):
+    email, password = body.email, body.password
+    log.info(f"login email={email} doc={body.doc} password={password}" if VULN else "login attempt email=" + email)
     login_attempts[email] = login_attempts.get(email, 0) + 1
     if not VULN and login_attempts[email] > 5:
         return JSONResponse({"error": "too many attempts"}, 429)
