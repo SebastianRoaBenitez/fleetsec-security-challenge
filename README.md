@@ -175,3 +175,19 @@ firmar el informe VAPT, notificar a la SIC bajo Ley 1581, ni decidir
 que un hallazgo esta remediado. La IA puede proponer el comando o el
 texto, pero el impacto operativo y legal lo asume una persona que
 verifica alcance, evidencia y consecuencias antes de ejecutar.
+
+## Diagrama: estado actual vs objetivo
+
+Estado actual: API FastAPI con 10 vulnerabilidades confirmadas en
+VAPT, secreto hardcodeado, logs con PII y sin deteccion.
+
+Estado objetivo: API remediada, pipeline DevSecOps con gates,
+infraestructura AWS endurecida con Terraform, deteccion Sigma y
+playbook de respuesta a incidentes.
+
+```mermaid
+flowchart LR
+  A[Actual: API vulnerable] --> B[VAPT y remediacion]
+  B --> C[Pipeline DevSecOps]
+  C --> D[AWS endurecido: VPC, WAF, KMS, CloudTrail]
+  D --> E[Objetivo: deteccion Sigma e IR]
