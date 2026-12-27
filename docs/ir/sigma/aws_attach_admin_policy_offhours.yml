@@ -1,0 +1,26 @@
+title: AttachUserPolicy AdministratorAccess fuera de horario
+id: a1b2c3d4-0001-4000-8000-000000000001
+status: test
+description: Escalacion de privilegios adjuntando AdministratorAccess entre 00:00 y 06:00 UTC, patron del incidente svc-monitoring 02:17 UTC.
+references:
+    - https://attack.mitre.org/techniques/T1098/
+author: FleetSec
+date: 2026/12/27
+logsource:
+  product: aws
+  service: cloudtrail
+detection:
+  selection:
+    eventSource: iam.amazonaws.com
+    eventName: AttachUserPolicy
+    requestParameters.policyArn|endswith: AdministratorAccess
+  condition: selection
+  # La ventana 00:00-06:00 UTC se aplica en el backend SIEM sobre
+  # eventTime al convertir la regla, Sigma no filtra horas nativo.
+level: critical
+falsepositives:
+    - Administrador legitimo en ventana de mantenimiento nocturna aprobada
+tags:
+    - attack.persistence
+    - attack.privilege_escalation
+    - attack.t1098

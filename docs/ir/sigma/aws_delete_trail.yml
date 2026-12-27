@@ -1,0 +1,24 @@
+title: DeleteTrail intento de borrar auditoria
+id: a1b2c3d4-0002-4000-8000-000000000002
+status: test
+description: Intento de eliminar CloudTrail para evadir deteccion, en el incidente fue bloqueado por SCP a las 03:10 UTC.
+references:
+    - https://attack.mitre.org/techniques/T1562/008/
+author: FleetSec
+date: 2026/12/27
+logsource:
+  product: aws
+  service: cloudtrail
+detection:
+  selection:
+    eventSource: cloudtrail.amazonaws.com
+    eventName:
+            - DeleteTrail
+            - StopLogging
+  condition: selection
+level: critical
+falsepositives:
+    - Desmantelamiento planificado de una cuenta sandbox
+tags:
+    - attack.defense_evasion
+    - attack.t1562.008

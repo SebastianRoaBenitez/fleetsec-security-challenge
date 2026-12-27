@@ -1,0 +1,23 @@
+title: Bulk GetObject exfiltracion S3
+id: a1b2c3d4-0004-4000-8000-000000000004
+status: test
+description: Mas de 100 GetObject en 5 minutos por un mismo principal, en el incidente fueron 387 por minuto sobre fleetpay-prod-drivers.
+references:
+    - https://attack.mitre.org/techniques/T1567/
+author: FleetSec
+date: 2026/12/27
+logsource:
+  product: aws
+  service: cloudtrail
+detection:
+  selection:
+    eventSource: s3.amazonaws.com
+    eventName: GetObject
+  condition: selection | count() by userIdentity.arn > 100
+  timeframe: 5m
+level: high
+falsepositives:
+    - Jobs legitimos de backup, ETL o migracion masiva aprobada
+tags:
+    - attack.exfiltration
+    - attack.t1567
