@@ -1,0 +1,5 @@
+aws_region = "us-east-1"
+
+# Reemplaza por tu IP publica real antes de aplicar, siempre /32
+# Nunca uses 0.0.0.0/0 aqui
+allowed_admin_cidr = "203.0.113.10/32"
