@@ -223,4 +223,5 @@ Proximos pasos: pasar WAF de COUNT a BLOCK tras validar falsos
 positivos, automatizar la rotacion de secretos, llevar las reglas
 Sigma a un SIEM y repetir el VAPT tras cada despliegue.
 
+[Reporte VAPT](docs/vapt.md)
 [Informe de remediación de vulnerabilidades](docs/remediacion.md)
