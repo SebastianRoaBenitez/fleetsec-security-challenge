@@ -57,7 +57,7 @@ def login(body: LoginRequest):
     if not VULN and login_attempts[email] > 5:
         return JSONResponse({"error": "too many attempts"}, 429)
     if VULN:
-        q = f"SELECT * FROM users WHERE email='{email}' AND password='{password}'"
+        q = f"SELECT * FROM users WHERE email='{email}' AND password='{password}'"   # nosec B608 # rama vulnerable intencional, solo activa con VULNERABLE_MODE=true
         row = db.execute(q).fetchone()
     else:
         row = db.execute("SELECT * FROM users WHERE email=? AND password=?", (email, password)).fetchone()
