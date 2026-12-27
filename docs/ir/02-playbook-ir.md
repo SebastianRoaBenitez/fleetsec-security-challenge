@@ -68,3 +68,70 @@ titulares. Riesgo: sanciones SIC, demandas y dano reputacional.
 | P2 | Reglas Sigma en SIEM, GuardDuty a Lambda de aislamiento | 2 semanas |
 | P2 | Rotacion KMS, Access Analyzer en S3 | 2 semanas |
 | P3 | Simulacro IR trimestral y capacitacion | 1 mes |
+
+## Anexo contencion: desactivar el usuario
+
+Adicional a desactivar la access key, se desactiva el usuario:
+
+    aws iam delete-login-profile --user-name svc-monitoring
+    aws iam list-access-keys --user-name svc-monitoring
+    # desactivar cada key listada, no borrarlas, son evidencia
+
+## Rollback por paso de contencion
+
+| Paso | Rollback |
+| --- | --- |
+| Access key inactiva | update-access-key --status Active, solo tras rotar el secreto |
+| Detach AdministratorAccess | attach-user-policy, no recomendado, restaurar solo permisos minimos |
+| RevokeSessions | delete-user-policy --policy-name RevokeSessions |
+| Login profile borrado | create-login-profile con clave temporal y MFA |
+| SG cuarentena en EC2 | modify-instance-attribute con el SG original |
+| Snapshot forense | delete-snapshot tras cerrar el caso |
+| Tarea ECS detenida | run-task desde la task definition legitima |
+| IP bloqueada en WAF | update-ip-set removiendo 185.220.101.22/32 |
+| KMS key deshabilitada | enable-key, solo si se descarta compromiso |
+| Evidencia en bucket forense | Sin rollback, Object Lock impide borrado |
+
+## Mapeo MITRE: control de mitigacion por tecnica
+
+| Tecnica | Manifestacion en el incidente | Control que la mitigaria |
+| --- | --- | --- |
+| T1078 Valid Accounts | Login svc-monitoring desde Tor 02:14 | MFA, aws:SourceIp, credenciales temporales |
+| T1098 Account Manipulation | AttachUserPolicy AdministratorAccess | SCP que niegue AdministratorAccess, permission boundary |
+| T1619 Cloud Storage Discovery | ListBuckets 02:20 | Minimo privilegio, sin s3:ListAllMyBuckets |
+| T1530 Data from Cloud Storage | 387 GetObject/min, 45.7 GB | Bucket policy por VPCE, alerta por volumen |
+| T1552.001 Unsecured Credentials | 12 KMS Decrypt con credencial robada | KMS key policy por rol, sin Decrypt a usuarios |
+| T1567 Exfiltration Over Web | Egreso 49 GB a IP Tor | Egress filtering, DNS firewall, GuardDuty |
+| T1525 Implant Internal Image | ECS attacker/exfiltrate:latest | ECR privado firmado, SCP contra imagenes externas |
+| T1562.008 Impair Cloud Logs | DeleteTrail 03:10 | SCP, funciono, mantuvo la auditoria |
+
+## Resumen ejecutivo (formato 3 secciones)
+
+### Que ocurrio
+El 27 de diciembre, entre 02:14 y 03:10 UTC, un atacante con una
+credencial robada del usuario de servicio svc-monitoring ingreso
+desde un nodo Tor, se otorgo permisos de administrador y descargo
+datos durante 56 minutos. Un control preventivo impidio que
+borrara la auditoria, por lo que tenemos registro completo.
+
+### Datos expuestos
+45.7 GB del bucket fleetpay-prod-drivers, con datos personales de
+conductores. Egreso confirmado de 49 GB hacia la IP del atacante.
+
+### Impacto legal Ley 1581
+FleetPay es responsable del tratamiento. Debe notificar el
+incidente a la Superintendencia de Industria y Comercio dentro de
+los 15 dias habiles siguientes a la deteccion e informar a los
+titulares afectados. Riesgo de sanciones, reclamaciones y dano
+reputacional si la notificacion se retrasa.
+
+## Plan de remediacion: esfuerzo y responsable
+
+| Prioridad | Accion | Esfuerzo | Responsable |
+| --- | --- | --- | --- |
+| P1 | Revocar credenciales largas, MFA | 4 h | Seguridad / IAM |
+| P1 | aws:SourceIp y SCP anti AdministratorAccess | 8 h | Seguridad / Plataforma |
+| P1 | Notificacion SIC y titulares Ley 1581 | 2 dias | Legal / DPO |
+| P2 | Sigma en SIEM y respuesta automatica GuardDuty | 1 semana | SOC |
+| P2 | Rotacion KMS y Access Analyzer | 2 dias | Plataforma |
+| P3 | Simulacro IR y capacitacion | 2 dias | Seguridad / RRHH |

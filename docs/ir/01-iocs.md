@@ -33,3 +33,24 @@ Archivo threat-intel.txt con una IP por linea. Carga por CLI:
 
 O por Terraform con aws_s3_object y aws_guardduty_threatintelset
 apuntando a la URL HTTPS del objeto en S3, activate = true.
+
+## Patrones de comportamiento
+
+- Volumen anomalo: 387 GetObject por minuto, 45.7 GB en total,
+  frente a un patron normal de usuario de servicio de monitoreo.
+- Velocidad: egreso de 49 GB en 38 minutos por VPC Flow Logs,
+  sostenido, no rafaga corta.
+- Horario: actividad 02:14 a 03:10 UTC, fuera de la ventana
+  operativa normal del servicio.
+- Secuencia: login, escalacion en 3 minutos, enumeracion,
+  exfiltracion, persistencia en ECS e intento de borrar logs.
+  Patron de atacante humano, no de job automatizado.
+- Anonimizacion: origen en Tor exit node confirmado.
+
+## Presencia en MISP / OTX
+
+Pendiente de verificacion manual en MISP y AlienVault OTX: buscar
+185.220.101.22 y registrar si existe en feeds, pulsos asociados y
+fecha de primer avistamiento. Aun sin ese dato, AbuseIPDB con 100%
+y 4.856 reportes y Shodan confirmando Tor exit node bastan para
+tratarla como maliciosa e incluirla en el Threat Intel Set.
