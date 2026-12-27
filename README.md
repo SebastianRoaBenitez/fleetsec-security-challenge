@@ -127,3 +127,51 @@ RDS Login Events. Hallazgos de severidad HIGH o superior (>= 7) van
 por EventBridge a SNS. En cuenta unica se habilita por region de
 despliegue; con AWS Organizations se recomienda delegado
 administrador y auto-enable en todas las regiones.
+
+## Reporte de uso de IA
+
+### Herramientas y tareas
+
+Se uso un asistente de IA conversacional como apoyo en: estructura
+de documentos de IR, redaccion de reglas Sigma, mapeo MITRE ATT&CK,
+comandos AWS CLI del playbook, organizacion del informe VAPT y
+revision contra la rubrica. La ejecucion, verificacion en terminal,
+capturas de evidencia y decisiones finales fueron del autor.
+
+### Errores de la IA detectados y corregidos
+
+1. Bloque de PowerShell que dejo la terminal esperando en el prompt
+   de continuacion: la IA propuso crear el playbook con un here-string
+   que contenia fences de codigo adentro y el pegado se corto. Se
+   detecto porque el prompt no volvia, se salio cerrando el bloque
+   y se cambio el metodo a crear los archivos en el Bloc de notas.
+2. Archivo de IOCs borrado por un reemplazo automatico: al actualizar
+   el enriquecimiento de la IP con una expresion regular, el archivo
+   01-iocs.md quedo de 2 bytes. Se detecto listando la carpeta con
+   Get-ChildItem y revisando tamanos, y se reconstruyo el documento
+   completo verificando el resultado antes de commitear.
+3. Playbook incompleto frente a la rubrica: la primera version no
+   incluia rollback por paso, desactivacion del usuario, control de
+   mitigacion por tecnica MITRE, resumen ejecutivo en 3 secciones ni
+   esfuerzo y responsable en la remediacion. Se detecto releyendo la
+   rubrica linea por linea y se agregaron los anexos faltantes.
+4. Dato del escenario no verificado: el enunciado indicaba AS213151
+   para la IP atacante, pero VirusTotal, AbuseIPDB y Shodan muestran
+   AS60729, Tor exit node en Berlin. Se documento la discrepancia en
+   vez de copiar el dato del escenario como hecho.
+5. Supuestos de entorno incorrectos: la IA indico guardar con Ctrl+S
+   y abrir VS Code con el comando code, pero el Bloc de notas en
+   espanol guarda con Ctrl+G y code no estaba en el PATH. Se corrigio
+   verificando en la maquina real.
+
+La leccion: toda salida de la IA se verifico contra la rubrica, el
+sistema de archivos y fuentes externas antes de darla por buena.
+
+### Tareas que no delegaria a IA sin supervision
+
+No delegaria sin supervision: ejecutar comandos contra una cuenta
+AWS real, revocar credenciales o aislar instancias en produccion,
+firmar el informe VAPT, notificar a la SIC bajo Ley 1581, ni decidir
+que un hallazgo esta remediado. La IA puede proponer el comando o el
+texto, pero el impacto operativo y legal lo asume una persona que
+verifica alcance, evidencia y consecuencias antes de ejecutar.
