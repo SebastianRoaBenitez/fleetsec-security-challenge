@@ -191,3 +191,34 @@ flowchart LR
   B --> C[Pipeline DevSecOps]
   C --> D[AWS endurecido: VPC, WAF, KMS, CloudTrail]
   D --> E[Objetivo: deteccion Sigma e IR]
+
+
+```
+
+## ADRs
+
+- ADR-001: WAF en modo COUNT antes de BLOCK para validar falsos
+  positivos con trafico real antes de bloquear.
+- ADR-002: secreto JWT fuera del codigo, en variable de entorno,
+  con rotacion del secreto expuesto.
+- ADR-003: CloudTrail multi-region con validacion de integridad y
+  logs cifrados con KMS.
+- ADR-004: deteccion con reglas Sigma sobre CloudTrail en vez de
+  depender solo de alertas nativas.
+- ADR-005: remediacion verificada con doble prueba, ataque rechazado
+  y flujo legitimo funcionando.
+
+## Video de sustentacion
+
+Pendiente: reemplazar por enlace de YouTube no listado.
+
+## Desafios y proximos pasos
+
+Desafios: diferencias entre el escenario y datos reales de la IP
+atacante, herramientas no disponibles en el PATH de Windows,
+archivos que quedaron vacios por reemplazos automaticos y lectura
+fina de la rubrica para no dejar anexos por fuera.
+
+Proximos pasos: pasar WAF de COUNT a BLOCK tras validar falsos
+positivos, automatizar la rotacion de secretos, llevar las reglas
+Sigma a un SIEM y repetir el VAPT tras cada despliegue.
