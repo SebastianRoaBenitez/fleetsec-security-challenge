@@ -43,10 +43,10 @@ terraform apply
 Escaneo con Checkov sobre el modulo:
 
 ```powershell
-checkov -d modules\security-baseline --framework terraform
+python -m checkov.main -d modules/security-baseline --framework terraform --compact
 ```
 
-Resultado: **99 checks pasados, 0 fallidos, 5 omitidos** con
+Resultado: **208 checks pasados, 0 fallidos, 11 omitidos** con
 justificacion documentada en el codigo (bucket destino de logs sin
 access logging propio, replicacion cross-region fuera de alcance,
 sin consumidores de eventos S3, AZ dinamicas por diseno y security
@@ -58,3 +58,15 @@ group exportado como output).
 modules/security-baseline/   Modulo reutilizable
 envs/dev/                    Entorno de desarrollo que lo consume
 ```
+
+## Cumplimiento (compliance)
+
+Security Hub habilitado con tres estandares:
+
+- AWS Foundational Security Best Practices v1.0.0
+- CIS AWS Foundations Benchmark v1.2.0
+- NIST 800-53 Rev. 5
+
+AWS Config con recorder y reglas administradas para detectar
+desviaciones: cifrado EBS, SSH abierto, MFA de root, CloudTrail
+activo, versionado y cifrado de S3, y VPC Flow Logs.

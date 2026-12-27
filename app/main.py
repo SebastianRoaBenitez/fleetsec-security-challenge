@@ -1,4 +1,4 @@
-import os, sqlite3, logging, jwt
+import os, sqlite3, logging, jwt, re
 from fastapi import FastAPI, Request, Header
 from fastapi.responses import JSONResponse, PlainTextResponse
 from lxml import etree
@@ -9,6 +9,17 @@ SECRET = "fleetsec-hardcoded-secret-123" if VULN else os.environ["JWT_SECRET"]
 
 logging.basicConfig(level=logging.INFO)
 log = logging.getLogger("fleetsec")
+class PIISanitizer(logging.Filter):
+    def filter(self, record):
+        msg = record.getMessage()
+        msg = re.sub(r"[\w.+-]+@[\w-]+\.[\w.-]+", "[EMAIL REDACTED]", msg)
+        msg = re.sub(r"(?i)(password|doc|token)\s*=\s*\S+", r"\1=[REDACTED]", msg)
+        record.msg = msg
+        record.args = ()
+        return True
+
+if not VULN:
+    log.addFilter(PIISanitizer())
 app = FastAPI(title="FleetSec API", version="1.0.0")
 
 db = sqlite3.connect(":memory:", check_same_thread=False)
@@ -52,7 +63,7 @@ def login(body: LoginRequest):
         row = db.execute("SELECT * FROM users WHERE email=? AND password=?", (email, password)).fetchone()
     if not row:
         return JSONResponse({"error": "invalid credentials"}, 401)
-    token = jwt.encode({"sub": row[0], "email": row[1], "role": row[3]}, SECRET, algorithm="HS256")
+    token = jwt.encode({"sub": str(row[0]), "email": row[1], "role": row[3]}, SECRET, algorithm="HS256")
     return {"access_token": token}
 
 @app.get("/users/{user_id}")
@@ -60,7 +71,7 @@ def get_user(user_id: int, authorization: str | None = Header(None)):
     user = current_user(authorization)
     if not user:
         return JSONResponse({"error": "unauthorized"}, 401)
-    if not VULN and user["sub"] != user_id and user.get("role") != "admin":
+    if not VULN and int(user["sub"]) != user_id and user.get("role") != "admin":
         return JSONResponse({"error": "forbidden"}, 403)
     row = db.execute("SELECT id,email,role FROM users WHERE id=?", (user_id,)).fetchone()
     return {"id": row[0], "email": row[1], "role": row[2]} if row else JSONResponse({}, 404)

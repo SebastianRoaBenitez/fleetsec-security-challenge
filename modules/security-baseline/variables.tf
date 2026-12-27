@@ -54,3 +54,14 @@ variable "aws_region" {
   type        = string
   default     = "us-east-1"
 }
+variable "data_subnet_cidrs" {
+  description = "CIDRs de subredes de datos, sin salida a Internet"
+  type        = list(string)
+  default     = ["10.0.21.0/24", "10.0.22.0/24"]
+}
+
+variable "blocked_country_codes" {
+  description = "Paises bloqueados por WAF"
+  type        = list(string)
+  default     = ["KP", "IR", "SY"]
+}

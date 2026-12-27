@@ -9,7 +9,7 @@ locals {
 
 data "aws_availability_zones" "available" {
   state = "available"
-    #checkov:skip=CKV_AWS_394:Se usan las AZ disponibles de la region de forma dinamica por diseno
+  #checkov:skip=CKV_AWS_394:Se usan las AZ disponibles de la region de forma dinamica por diseno
 }
 
 resource "aws_vpc" "main" {
@@ -72,7 +72,7 @@ resource "aws_security_group" "app" {
   name        = "${local.name_prefix}-app-sg"
   description = "Acceso minimo para la aplicacion"
   vpc_id      = aws_vpc.main.id
-    #checkov:skip=CKV2_AWS_5:Se exporta como output para adjuntarlo a workloads del consumidor
+  #checkov:skip=CKV2_AWS_5:Se exporta como output para adjuntarlo a workloads del consumidor
 
   ingress {
     description = "HTTPS"
@@ -113,7 +113,7 @@ resource "aws_s3_bucket" "logs" {
   bucket        = "${local.name_prefix}-logs-${data.aws_caller_identity.current.account_id}"
   force_destroy = false
   tags          = merge(local.common_tags, { Name = "${local.name_prefix}-logs" })
-    #checkov:skip=CKV_AWS_18:Es el bucket destino de logs; loguearlo a si mismo no aporta
+  #checkov:skip=CKV_AWS_18:Es el bucket destino de logs; loguearlo a si mismo no aporta
   #checkov:skip=CKV_AWS_144:Replicacion cross-region fuera de alcance del baseline
   #checkov:skip=CKV2_AWS_62:Sin consumidores de eventos en el baseline
 }
@@ -294,6 +294,48 @@ resource "aws_wafv2_web_acl" "main" {
     visibility_config {
       cloudwatch_metrics_enabled = true
       metric_name                = "${local.name_prefix}-rate-limit"
+      sampled_requests_enabled   = true
+    }
+  }
+  rule {
+    name     = "AWSManagedRulesSQLiRuleSet"
+    priority = 4
+
+    override_action {
+      none {}
+    }
+
+    statement {
+      managed_rule_group_statement {
+        name        = "AWSManagedRulesSQLiRuleSet"
+        vendor_name = "AWS"
+      }
+    }
+
+    visibility_config {
+      cloudwatch_metrics_enabled = true
+      metric_name                = "${local.name_prefix}-sqli"
+      sampled_requests_enabled   = true
+    }
+  }
+
+  rule {
+    name     = "GeoBlock"
+    priority = 5
+
+    action {
+      block {}
+    }
+
+    statement {
+      geo_match_statement {
+        country_codes = var.blocked_country_codes
+      }
+    }
+
+    visibility_config {
+      cloudwatch_metrics_enabled = true
+      metric_name                = "${local.name_prefix}-geo-block"
       sampled_requests_enabled   = true
     }
   }

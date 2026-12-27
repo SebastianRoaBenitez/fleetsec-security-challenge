@@ -14,3 +14,8 @@ override.tf
 override.tf.json
 *_override.tf
 *_override.tf.json
+
+# PoCs locales, no versionar
+forge.py
+poc_*.py
+xxe.xml
