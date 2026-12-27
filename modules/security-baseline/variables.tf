@@ -60,8 +60,19 @@ variable "data_subnet_cidrs" {
   default     = ["10.0.21.0/24", "10.0.22.0/24"]
 }
 
-variable "blocked_country_codes" {
-  description = "Paises bloqueados por WAF"
+variable "allowed_country_codes" {
+  description = "Paises permitidos por WAF (allowlist)"
   type        = list(string)
-  default     = ["KP", "IR", "SY"]
+  default     = ["CO", "PE", "US"]
+}
+variable "alb_certificate_arn" {
+  description = "ARN ACM para listener HTTPS del ALB, vacio en dev"
+  type        = string
+  default     = ""
+}
+
+variable "alert_email" {
+  description = "Correo para alertas SNS, vacio sin suscripcion"
+  type        = string
+  default     = ""
 }

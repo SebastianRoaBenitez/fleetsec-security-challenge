@@ -237,7 +237,7 @@ resource "aws_wafv2_web_acl" "main" {
     priority = 1
 
     override_action {
-      none {}
+      count {}
     }
 
     statement {
@@ -288,6 +288,19 @@ resource "aws_wafv2_web_acl" "main" {
       rate_based_statement {
         limit              = 1000
         aggregate_key_type = "IP"
+        scope_down_statement {
+          byte_match_statement {
+            search_string         = "/auth"
+            positional_constraint = "STARTS_WITH"
+            field_to_match {
+              uri_path {}
+            }
+            text_transformation {
+              priority = 0
+              type     = "LOWERCASE"
+            }
+          }
+        }
       }
     }
 
@@ -328,8 +341,12 @@ resource "aws_wafv2_web_acl" "main" {
     }
 
     statement {
-      geo_match_statement {
-        country_codes = var.blocked_country_codes
+      not_statement {
+        statement {
+          geo_match_statement {
+            country_codes = var.allowed_country_codes
+          }
+        }
       }
     }
 
