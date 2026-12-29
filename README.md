@@ -210,7 +210,7 @@ flowchart LR
 
 ## Video de sustentacion
 
-Pendiente: reemplazar por enlace de YouTube no listado.
+https://youtu.be/3I3XlhOCPBM
 
 ## Desafios y proximos pasos
 
